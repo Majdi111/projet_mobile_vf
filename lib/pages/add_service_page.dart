@@ -33,6 +33,7 @@ class _AddServicePageState extends State<AddServicePage>
 
   bool isLoading = false;
   int _currentStep = 0;
+  String? _errorMessage;
 
   // Theme colors
   static const Color primaryColor = Color(0xFF064e3b);
@@ -128,20 +129,17 @@ class _AddServicePageState extends State<AddServicePage>
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.error_outline, color: Colors.white),
-            const SizedBox(width: 12),
-            Text(message),
-          ],
-        ),
-        backgroundColor: Colors.red[400],
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    setState(() {
+      _errorMessage = message;
+    });
+    // Clear error after 5 seconds
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) {
+        setState(() {
+          _errorMessage = null;
+        });
+      }
+    });
   }
 
   @override
@@ -164,6 +162,10 @@ class _AddServicePageState extends State<AddServicePage>
             ),
           ),
 
+          // Error Message Display
+          if (_errorMessage != null)
+            _buildErrorAlert(),
+          
           // Bottom Navigation Buttons
           _buildBottomNavigation(),
         ],
@@ -401,33 +403,36 @@ class _AddServicePageState extends State<AddServicePage>
   Widget _buildDetailsStep() {
     return Column(
       key: const ValueKey('details'),
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         _buildStepHeader(
           'Service Details',
           'Enter the name and description of your service',
           Icons.edit_note_rounded,
         ),
-        const SizedBox(height: 24),
-        _buildSectionCard(
-          children: [
-            _buildTextField(
-              controller: serviceNameController,
-              label: 'Service Name',
-              hint: 'e.g., Classic Haircut',
-              icon: Icons.content_cut,
-              iconColor: primaryColor,
-            ),
-            const SizedBox(height: 20),
-            _buildTextField(
-              controller: descriptionController,
-              label: 'Description',
-              hint: 'Describe your service in detail...',
-              icon: Icons.description,
-              iconColor: Colors.purple,
-              maxLines: 4,
-            ),
-          ],
+        const SizedBox(height: 28),
+        SizedBox(
+          width: double.infinity,
+          child: _buildSectionCard(
+            children: [
+              _buildTextField(
+                controller: serviceNameController,
+                label: 'Service Name',
+                hint: 'Enter your service name',
+                icon: Icons.content_cut,
+                iconColor: primaryColor,
+              ),
+              const SizedBox(height: 24),
+              _buildTextField(
+                controller: descriptionController,
+                label: 'Description',
+                hint: 'Describe your service in detail...',
+                icon: Icons.description,
+                iconColor: Colors.purple,
+                maxLines: 4,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -569,20 +574,26 @@ class _AddServicePageState extends State<AddServicePage>
 
   Widget _buildSectionCard({required List<Widget> children}) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color: Colors.grey[300]!,
-          width: 1.5,
+          color: Colors.grey[200]!,
+          width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 24,
+            spreadRadius: 2,
+            offset: const Offset(0, 12),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 12,
             spreadRadius: 0,
-            offset: const Offset(0, 8),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -686,99 +697,258 @@ class _AddServicePageState extends State<AddServicePage>
     TextInputType keyboardType = TextInputType.text,
     String? suffix,
   }) {
-    return TextFormField(
-      controller: controller,
-      maxLines: maxLines,
-      keyboardType: keyboardType,
-      style: const TextStyle(fontSize: 16),
-      onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey[400]),
-        prefixIcon: Container(
-          margin: const EdgeInsets.all(8),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(10),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 12,
+            spreadRadius: 0,
+            offset: const Offset(0, 4),
           ),
-          child: Icon(icon, color: iconColor, size: 20),
+        ],
+      ),
+      child: TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        keyboardType: keyboardType,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: TextStyle(
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
+          hintText: hint,
+          hintStyle: TextStyle(color: Colors.grey[400], fontSize: 15),
+          prefixIcon: Container(
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: iconColor.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: iconColor.withOpacity(0.2),
+                width: 1.5,
+              ),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          suffixText: suffix,
+          suffixStyle: const TextStyle(
+            color: primaryColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: Colors.grey[200]!, width: 2),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: Colors.grey[200]!, width: 2),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: primaryColor, width: 2.5),
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         ),
-        suffixText: suffix,
-        suffixStyle: const TextStyle(
-          color: primaryColor,
-          fontWeight: FontWeight.bold,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.grey[300]!),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.grey[300]!),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
-        ),
-        filled: true,
-        fillColor: Colors.grey[50],
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
     );
   }
 
   Widget _buildCategorySelector() {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: categories.map((category) {
-        final isSelected = selectedCategory == category['name'];
-        return GestureDetector(
-          onTap: () => setState(() => selectedCategory = category['name']),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: isSelected ? primaryColor : Colors.grey[100],
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isSelected ? primaryColor : Colors.grey[300]!,
-                width: isSelected ? 2 : 1,
-              ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: primaryColor.withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  category['icon'],
-                  size: 18,
-                  color: isSelected ? Colors.white : Colors.grey[600],
+    return Center(
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 14,
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        children: categories.map((category) {
+          final isSelected = selectedCategory == category['name'];
+          return GestureDetector(
+            onTap: () => setState(() => selectedCategory = category['name']),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: isSelected
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          primaryColor,
+                          accentColor,
+                        ],
+                      )
+                    : null,
+                color: isSelected ? null : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isSelected
+                      ? Colors.white.withOpacity(0.3)
+                      : Colors.grey[300]!,
+                  width: 2.5,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  category['name'],
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.grey[700],
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                boxShadow: [
+                  BoxShadow(
+                    color: isSelected
+                        ? primaryColor.withOpacity(0.4)
+                        : Colors.grey.withOpacity(0.15),
+                    blurRadius: isSelected ? 18 : 10,
+                    spreadRadius: isSelected ? 2 : 0,
+                    offset: const Offset(0, 6),
+                  ),
+                  if (!isSelected)
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.08),
+                      blurRadius: 8,
+                      spreadRadius: 0,
+                      offset: const Offset(0, 2),
+                    ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? Colors.white.withOpacity(0.25)
+                          : primaryColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.white.withOpacity(0.4)
+                            : primaryColor.withOpacity(0.2),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Icon(
+                      category['icon'],
+                      size: 22,
+                      color: isSelected ? Colors.white : primaryColor,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    category['name'],
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: isSelected ? Colors.white : primaryColor,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildErrorAlert() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFFff6b6b).withOpacity(0.95),
+              Color(0xFFee5a52).withOpacity(0.95),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0xFFff6b6b).withOpacity(0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.info_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Required Field',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white.withOpacity(0.9),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _errorMessage ?? '',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _errorMessage = null;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 18,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 

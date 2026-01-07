@@ -62,20 +62,14 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
   Future<void> _initializeFirebase() async {
     try {
-      // Initialize Firebase if not already done
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
-      }
-      // Start notification checker
+      // Firebase is already initialized in main.dart
+      // Just start the notification checker
       _startNotificationChecker();
     } catch (e) {
-      // Firebase may already be initialized by native code, that's OK
-      debugPrint('Firebase init note: $e');
+      debugPrint('⚠️ Initialization note: $e');
     }
     
-    // Mark as ready regardless of initialization result
+    // Mark as ready
     if (mounted) {
       setState(() {
         _firebaseReady = true;

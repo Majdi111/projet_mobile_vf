@@ -12,7 +12,16 @@
           "package_name": "com.example.flutter_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "524077860902-debug.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flutter_app",
+            "certificate_hash": "54ab740cd9a0025ddde9e8b0cfae3824ee52d0d7"
+          }
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCarxvMwKxvCRc-nSuTsk2u12Dw70ip-48"

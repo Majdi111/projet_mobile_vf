@@ -470,7 +470,9 @@ class _ProvidersMapPageState extends State<ProvidersMapPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
       body: Stack(
         children: [
           // FlutterMap with OSM tiles
@@ -762,6 +764,7 @@ class _ProvidersMapPageState extends State<ProvidersMapPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

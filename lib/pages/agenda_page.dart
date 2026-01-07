@@ -106,41 +106,44 @@ class _AgendaPageState extends State<AgendaPage> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      body: CustomScrollView(
-        slivers: [
-          // Hero Header matching dashboard
-          SliverToBoxAdapter(
-            child: _buildHeroHeader(),
-          ),
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8F9FA),
+        body: CustomScrollView(
+          slivers: [
+            // Hero Header matching dashboard
+            SliverToBoxAdapter(
+              child: _buildHeroHeader(),
+            ),
 
-          // Main Content
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Calendar Card
-                  _buildModernCalendar(),
-                  const SizedBox(height: 24),
+            // Main Content
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Calendar Card
+                    _buildModernCalendar(),
+                    const SizedBox(height: 24),
 
-                  // Schedule Title
-                  _buildScheduleHeader(),
-                  const SizedBox(height: 16),
+                    // Schedule Title
+                    _buildScheduleHeader(),
+                    const SizedBox(height: 16),
 
-                  // Appointments List
-                  _buildAppointmentsList(),
-                  const SizedBox(height: 150),
-                ],
+                    // Appointments List
+                    _buildAppointmentsList(),
+                    const SizedBox(height: 150),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
+        floatingActionButton: _buildModernFAB(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       ),
-      floatingActionButton: _buildModernFAB(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
@@ -825,24 +828,12 @@ class _AgendaPageState extends State<AgendaPage> {
                     ],
                   ),
                 ),
-                // Action Button
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF667EEA).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                    color: Color(0xFF667EEA),
-                  ),
-                ),
               ],
             ),
           ),
         ],
       ),
+
     );
   }
 

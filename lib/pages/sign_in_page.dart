@@ -81,27 +81,49 @@ class _SignInPageState extends State<SignInPage>
   Future<void> _handleSignIn() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    
+    debugPrint('🔐 Sign-in attempt: $email ($userType)');
+
     setState(() {
       isLoading = true;
       errorMessage = null;
     });
 
-    final result = await _authController.signIn(
-      email: emailController.text.trim(),
-      password: passwordController.text,
-      userType: userType,
-    );
+    try {
+      final result = await _authController.signIn(
+        email: email,
+        password: password,
+        userType: userType,
+      );
 
-    setState(() => isLoading = false);
+      debugPrint('📱 Sign-in result: ${result['success']}');
+      
+      if (!mounted) return;
 
-    if (result['success']) {
-      if (result['userType'] == 'client') {
-        Navigator.pushReplacementNamed(context, '/client-dashboard');
+      if (result['success']) {
+        debugPrint('✅ Sign-in successful for user: $email');
+        if (result['userType'] == 'client') {
+          Navigator.pushReplacementNamed(context, '/client-dashboard');
+        } else {
+          Navigator.pushReplacementNamed(context, '/provider-dashboard');
+        }
       } else {
-        Navigator.pushReplacementNamed(context, '/provider-dashboard');
+        final errorMsg = result['error'] ?? 'Invalid email or password. Please try again.';
+        debugPrint('❌ Sign-in failed: $errorMsg');
+        setState(() {
+          isLoading = false;
+          errorMessage = errorMsg;
+        });
       }
-    } else {
-      setState(() => errorMessage = 'Invalid email or password. Please try again.');
+    } catch (e) {
+      debugPrint('⚠️ Exception during sign-in: $e');
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        errorMessage = 'An error occurred. Please check your connection and try again.';
+      });
     }
   }
 
@@ -660,10 +682,13 @@ class _SignInPageState extends State<SignInPage>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Back button with Hover Animation
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: _HoverBackButton(
-                        onPressed: () => Navigator.pop(context),
+                    Padding(
+                      padding: EdgeInsets.only(top: 28, left: 0),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: _HoverBackButton(
+                          onPressed: () => Navigator.pop(context),
+                        ),
                       ),
                     ),
 
@@ -1469,27 +1494,39 @@ class _HoverBackButtonState extends State<_HoverBackButton>
         child: GestureDetector(
           onTap: widget.onPressed,
           child: Container(
-            width: 48,
-            height: 48,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(0.18),
+                  Colors.white.withOpacity(0.08),
+                ],
+              ),
               shape: BoxShape.circle,
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 1.5,
+                color: Colors.white.withOpacity(0.4),
+                width: 2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 12,
-                  spreadRadius: 2,
+                  color: Color(0xFF3B82F6).withOpacity(0.25),
+                  blurRadius: 16,
+                  spreadRadius: 3,
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 10,
+                  spreadRadius: 1,
                 ),
               ],
             ),
             child: Icon(
               Icons.arrow_back_rounded,
               color: Colors.white,
-              size: 20,
+              size: 22,
             ),
           ),
         ),

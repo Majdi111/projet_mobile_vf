@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'firebase_options.dart';
 
 // Import all pages
 import 'pages/splash_page.dart';
@@ -14,8 +17,22 @@ import 'pages/booking_history_page.dart';
 import 'pages/add_service_page.dart';
 import 'pages/create_booking_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    
+    // Configure Firebase Auth settings for emulator/development
+    await FirebaseAuth.instance.setSettings(
+      appVerificationDisabledForTesting: true,
+    );
+    
+    debugPrint('✅ Firebase initialized successfully');
+  } catch (e) {
+    debugPrint('❌ Firebase initialization error: $e');
+  }
   runApp(const GlowApp());
 }
 
@@ -33,6 +50,12 @@ class GlowApp extends StatelessWidget {
           seedColor: Colors.blue.shade900,
         ),
         fontFamily: 'Poppins',
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
+        ),
       ),
       initialRoute: '/splash',
       routes: {

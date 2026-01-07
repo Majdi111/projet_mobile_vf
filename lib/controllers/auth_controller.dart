@@ -101,6 +101,8 @@ class AuthController {
     required String userType, // ⭐ "client" or "provider"
   }) async {
     try {
+      debugPrint('🔐 Firebase Auth: Signing in with $email');
+      
       // Step 1: Sign in with Firebase Auth
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
         email: email,
@@ -108,23 +110,28 @@ class AuthController {
       );
 
       String uid = userCredential.user!.uid;
+      debugPrint('✅ Firebase Auth successful. UID: $uid');
 
       // ⭐ Step 2: Fetch from the CORRECT collection based on userType
       String collection = userType == 'client' ? 'clients' : 'providers';
+      debugPrint('📂 Fetching user data from collection: $collection');
+      
       DocumentSnapshot userDoc =
           await _db.collection(collection).doc(uid).get();
 
       // Step 3: Check if user exists in the selected collection
       if (!userDoc.exists) {
+        debugPrint('❌ User not found in $collection collection');
         // User signed in but doesn't exist in this collection
         await _auth.signOut(); // Sign them out
         return {
           'success': false,
           'error':
-              'No $userType account found with this email.  Did you select the correct account type?',
+              'No $userType account found with this email. Did you select the correct account type?',
         };
       }
 
+      debugPrint('✅ User data found in $collection collection');
       Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
 
       return {
@@ -134,27 +141,38 @@ class AuthController {
         'uid': uid,
       };
     } on FirebaseAuthException catch (e) {
+      debugPrint('❌ Firebase Auth Error: ${e.code} - ${e.message}');
       String errorMessage;
       switch (e.code) {
         case 'user-not-found':
-          errorMessage = 'No user found with this email. ';
+          errorMessage = 'No user found with this email.';
           break;
         case 'wrong-password':
-          errorMessage = 'Invalid password.  Please try again.';
+        case 'invalid-credential':
+          errorMessage = 'Invalid password. Please try again.';
           break;
         case 'invalid-email':
           errorMessage = 'Invalid email format.';
           break;
         case 'user-disabled':
-          errorMessage = 'This account has been disabled. ';
+          errorMessage = 'This account has been disabled.';
           break;
         case 'too-many-requests':
           errorMessage = 'Too many attempts. Please try again later.';
           break;
+        case 'network-request-failed':
+          errorMessage = 'Network error. Please check your internet connection.';
+          break;
         default:
-          errorMessage = 'An error occurred. Please try again. ';
+          errorMessage = 'Auth error: ${e.code}';
       }
       return {'success': false, 'error': errorMessage};
+    } on FirebaseException catch (e) {
+      debugPrint('❌ Firebase Error: ${e.code} - ${e.message}');
+      return {'success': false, 'error': 'Firebase error: ${e.message}'};
+    } catch (e) {
+      debugPrint('⚠️ Unexpected error during sign in: $e');
+      return {'success': false, 'error': 'An error occurred. Please try again.'};
     }
   }
 

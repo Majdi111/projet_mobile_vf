@@ -59,10 +59,12 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        body: CustomScrollView(
+        physics: const ClampingScrollPhysics(),
         slivers: [
           // Modern Hero Header
           SliverToBoxAdapter(
@@ -174,6 +176,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

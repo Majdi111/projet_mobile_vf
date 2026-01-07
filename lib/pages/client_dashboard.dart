@@ -35,6 +35,8 @@ class _ClientDashboardState extends State<ClientDashboard>
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
+  DateTime? _lastBackPressTime;
+
   @override
   void initState() {
     super.initState();
@@ -306,69 +308,72 @@ class _ClientDashboardState extends State<ClientDashboard>
       statusBarIconBrightness: Brightness.light,
     ));
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: CustomScrollView(
-        controller: _scrollController,
-        physics: const ClampingScrollPhysics(),
-        slivers: [
-          // Hero Header Section
-          SliverToBoxAdapter(
-            child: _buildHeroHeader(user.uid),
-          ),
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        body: CustomScrollView(
+          controller: _scrollController,
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            // Hero Header Section
+            SliverToBoxAdapter(
+              child: _buildHeroHeader(user.uid),
+            ),
 
-          // Main Content
-          SliverToBoxAdapter(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: SlideTransition(
-                position: _slideAnimation,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 8),
+            // Main Content
+            SliverToBoxAdapter(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 8),
 
-                      // Search Bar
-                      _buildModernSearchBar(),
-                      
-                      // Search Results Dropdown
-                      if (_showSearchResults) const SizedBox(height: 8),
-                      if (_showSearchResults) _buildSearchResults(),
-                      
-                      const SizedBox(height: 28),
+                        // Search Bar
+                        _buildModernSearchBar(),
+                        
+                        // Search Results Dropdown
+                        if (_showSearchResults) const SizedBox(height: 8),
+                        if (_showSearchResults) _buildSearchResults(),
+                        
+                        const SizedBox(height: 28),
 
-                      // Quick Stats Row
-                      _buildQuickStatsRow(user.uid),
-                      const SizedBox(height: 28),
+                        // Quick Stats Row
+                        _buildQuickStatsRow(user.uid),
+                        const SizedBox(height: 28),
 
-                      // Categories Section
-                      _buildCategoriesSection(),
-                      const SizedBox(height: 28),
+                        // Categories Section
+                        _buildCategoriesSection(),
+                        const SizedBox(height: 28),
 
-                      // Quick Actions
-                      _buildQuickActionsSection(),
-                      const SizedBox(height: 28),
+                        // Quick Actions
+                        _buildQuickActionsSection(),
+                        const SizedBox(height: 28),
 
-                      // Favorite Providers
-                      _buildFavoriteProvidersSection(user.uid),
-                      const SizedBox(height: 28),
+                        // Favorite Providers
+                        _buildFavoriteProvidersSection(user.uid),
+                        const SizedBox(height: 28),
 
-                      // Upcoming Bookings
-                      _buildUpcomingBookingsSection(user.uid),
-                      const SizedBox(height: 28),
+                        // Upcoming Bookings
+                        _buildUpcomingBookingsSection(user.uid),
+                        const SizedBox(height: 28),
 
-                      // Top Providers
-                      _buildAvailableProvidersSection(),
-                      const SizedBox(height: 120),
-                    ],
+                        // Top Providers
+                        _buildAvailableProvidersSection(),
+                        const SizedBox(height: 120),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -132,7 +132,7 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                                 children: [
                                   // Glass-morphism header container
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 36, vertical: 32),
+                                    padding: EdgeInsets.symmetric(horizontal: 36, vertical: 30),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(32),
                                       gradient: LinearGradient(
@@ -291,7 +291,7 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                                 ),
                               ),
                               
-                              SizedBox(height: 30),
+                              SizedBox(height: 50),
                               
                               // Bottom hint text
                               Text(

@@ -87,9 +87,11 @@ class _AccountPageState extends State<AccountPage> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
-      body: StreamBuilder<DocumentSnapshot>(
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        body: StreamBuilder<DocumentSnapshot>(
         stream: _db.collection('clients').doc(user.uid).snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -117,96 +119,98 @@ class _AccountPageState extends State<AccountPage> {
                 elevation: 0,
                 automaticallyImplyLeading: false,
                 flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF0a0a1a),
-                          Color(0xFF12122a),
-                          Color(0xFF1a1a3e),
-                          Color(0xFF251a4a),
-                        ],
-                        stops: [0.0, 0.3, 0.6, 1.0],
-                      ),
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(32),
-                        bottomRight: Radius.circular(32),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
+                  background: ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(40),
+                      bottomRight: Radius.circular(40),
                     ),
-                    child: SafeArea(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Profile Avatar
-                          Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.5),
-                                width: 3,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 15,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: CircleAvatar(
-                              radius: 40,
-                              backgroundColor: Colors.white,
-                              child: Text(
-                                fullName.isNotEmpty
-                                    ? fullName[0].toUpperCase()
-                                    : 'C',
-                                style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF667EEA),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            fullName,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              email,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.white.withOpacity(0.9),
-                              ),
-                            ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF0a0a1a),
+                            Color(0xFF12122a),
+                            Color(0xFF1a1a3e),
+                            Color(0xFF251a4a),
+                          ],
+                          stops: [0.0, 0.3, 0.6, 1.0],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 20,
+                            spreadRadius: 2,
+                            offset: const Offset(0, 10),
                           ),
                         ],
+                      ),
+                      child: SafeArea(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Profile Avatar
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.5),
+                                  width: 3,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 15,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: CircleAvatar(
+                                radius: 40,
+                                backgroundColor: Colors.white,
+                                child: Text(
+                                  fullName.isNotEmpty
+                                      ? fullName[0].toUpperCase()
+                                      : 'C',
+                                  style: const TextStyle(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF667EEA),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              fullName,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                email,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withOpacity(0.9),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -251,6 +255,7 @@ class _AccountPageState extends State<AccountPage> {
           );
         },
       ),
+      ),
     );
   }
 
@@ -286,8 +291,8 @@ class _AccountPageState extends State<AccountPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1a1a3e).withOpacity(0.3),
-                  const Color(0xFF251a4a).withOpacity(0.15),
+                  const Color(0xFF00F2FE).withOpacity(0.1),
+                  const Color(0xFF4FACFE).withOpacity(0.08),
                 ],
               ),
               borderRadius: const BorderRadius.only(
@@ -320,7 +325,7 @@ class _AccountPageState extends State<AccountPage> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2D3142),
+                    color: Colors.black,
                   ),
                 ),
               ],
@@ -435,8 +440,8 @@ class _AccountPageState extends State<AccountPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1a1a3e).withOpacity(0.3),
-                  const Color(0xFF251a4a).withOpacity(0.15),
+                  const Color(0xFFFF9500).withOpacity(0.1),
+                  const Color(0xFFFF6B35).withOpacity(0.05),
                 ],
               ),
               borderRadius: const BorderRadius.only(
@@ -450,12 +455,12 @@ class _AccountPageState extends State<AccountPage> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF00F2FE), Color(0xFF4FACFE)],
+                      colors: [Color(0xFFFF9500), Color(0xFFFF6B35)],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00F2FE).withOpacity(0.3),
+                        color: const Color(0xFFFF9500).withOpacity(0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -469,7 +474,7 @@ class _AccountPageState extends State<AccountPage> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2D3142),
+                    color: Colors.black,
                   ),
                 ),
               ],
@@ -1490,9 +1495,9 @@ class _AccountPageState extends State<AccountPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildContactItem(Icons.email, 'Email', 'support@glowapp.com'),
+            _buildContactItem(Icons.email, 'Email', 'glow.app@gmail.com'),
             const SizedBox(height: 16),
-            _buildContactItem(Icons.phone, 'Phone', '+216 XX XXX XXX'),
+            _buildContactItem(Icons.phone, 'Phone', '+216 24 653 372'),
             const SizedBox(height: 16),
             _buildContactItem(Icons.schedule, 'Hours', 'Mon-Fri: 9AM - 6PM'),
           ],

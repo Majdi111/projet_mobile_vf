@@ -456,13 +456,18 @@ class _BrowseServicesPageState extends State<BrowseServicesPage> {
                           ),
                         ),
                         child: service.imageUrl.isNotEmpty
-                            ? Image.asset(
-                                'services-images/${service.imageUrl}',
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return _buildPlaceholderImage(service.category, gradientColors);
-                                },
-                              )
+                            ? Builder(builder: (context) {
+                                debugPrint('🖼️ Loading image: ${service.imageUrl}');
+                                debugPrint('📍 Full path: assets/services-images/${service.imageUrl}');
+                                return Image.asset(
+                                  'assets/services-images/${service.imageUrl}',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    debugPrint('❌ Error loading ${service.imageUrl}: $error');
+                                    return _buildPlaceholderImage(service.category, gradientColors);
+                                  },
+                                );
+                              })
                             : _buildPlaceholderImage(service.category, gradientColors),
                       ),
                     ),

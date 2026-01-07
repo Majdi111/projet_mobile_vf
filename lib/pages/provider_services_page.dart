@@ -28,12 +28,14 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        body: CustomScrollView(
+        physics: const ClampingScrollPhysics(),
         slivers: [
-          // Modern Hero Header
+          // Header Section
           SliverToBoxAdapter(
             child: Container(
               decoration: const BoxDecoration(
@@ -213,7 +215,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                         physics: const NeverScrollableScrollPhysics(),
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          childAspectRatio: 0.95,
+                          childAspectRatio: 0.92,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 16,
                         ),
@@ -252,6 +254,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
             size: 28,
           ),
         ),
+      ),
       ),
     );
   }
@@ -376,7 +379,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
         gradientColors = [const Color(0xFF667EEA), const Color(0xFF764BA2)];
         break;
       case 'skin care':
-        gradientColors = [const Color(0xFFFFA751), const Color(0xFFFFE259)];
+        gradientColors = [const Color(0xFFFF8C42), const Color(0xFFFF6B35)];
         break;
       case 'makeup':
         gradientColors = [const Color(0xFFF093FB), const Color(0xFFF5576C)];
@@ -401,9 +404,6 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
         borderRadius: BorderRadius.circular(24),
       ),
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: 280,
-        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
@@ -431,15 +431,16 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
             ),
           ],
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
+            // Header Row: Category Icon + Name + Buttons
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -459,10 +460,10 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                   child: Icon(
                     _getCategoryIcon(data['category'] ?? ''),
                     color: Colors.white,
-                    size: 18,
+                    size: 16,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -470,18 +471,18 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                       Text(
                         data['service_name'] ?? 'Service',
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF1E293B),
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         data['category'] ?? '',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 9,
                           color: gradientColors.first,
                           fontWeight: FontWeight.w700,
                         ),
@@ -489,22 +490,22 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                     ],
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: 6),
+                // Edit and Delete Buttons
+                Column(
                   children: [
-                    // Edit Button
                     Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
                         ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF3B82F6).withValues(alpha: 0.4),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                            offset: const Offset(0, 3),
+                            color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            spreadRadius: 0,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -512,32 +513,31 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () => _editService(serviceId, data),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(8),
                           child: Padding(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(6),
                             child: Icon(
                               Icons.edit_rounded,
-                              size: 16,
+                              size: 14,
                               color: Colors.white,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    // Delete Button - Changed back to red
+                    const SizedBox(height: 5),
                     Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
                         ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.4),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                            offset: const Offset(0, 3),
+                            color: const Color(0xFFEF4444).withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            spreadRadius: 0,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -546,12 +546,12 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                         child: InkWell(
                           onTap: () => _deleteService(
                               serviceId, data['service_name'] ?? 'Service'),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(8),
                           child: Padding(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(6),
                             child: Icon(
                               Icons.delete_rounded,
-                              size: 16,
+                              size: 14,
                               color: Colors.white,
                             ),
                           ),
@@ -562,7 +562,8 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            // Duration and Price Row
             Row(
               children: [
                 Expanded(
@@ -572,7 +573,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                     gradientColors.first,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Expanded(
                   child: _buildInfoChip(
                     Icons.attach_money,
@@ -582,19 +583,23 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                 ),
               ],
             ),
-            if (data['description'] != null &&
-                data['description'].toString().isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                data['description'],
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[700],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 8),
+            // Description
+            Text(
+              data['description'] ?? 'No description',
+              style: TextStyle(
+                fontSize: 13,
+                color: data['description'] != null && data['description'].toString().isNotEmpty
+                    ? Colors.grey[600]
+                    : Colors.grey[400],
+                height: 1.3,
+                fontStyle: data['description'] == null || data['description'].toString().isEmpty
+                    ? FontStyle.italic
+                    : FontStyle.normal,
               ),
-            ],
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ),
@@ -603,22 +608,27 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
 
   Widget _buildInfoChip(IconData icon, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ),
         ],
@@ -1005,41 +1015,16 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
 
                                   if (context.mounted) {
                                     Navigator.pop(context);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Row(
-                                          children: const [
-                                            Icon(Icons.check_circle, color: Colors.white),
-                                            SizedBox(width: 12),
-                                            Text('Service updated successfully!'),
-                                          ],
-                                        ),
-                                        backgroundColor: primaryGreen,
-                                        behavior: SnackBarBehavior.floating,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
+                                    _showSuccessMessage(
+                                      context,
+                                      'Service Updated',
+                                      'Your service has been updated successfully',
+                                      const Color(0xFF064e3b),
                                     );
                                   }
                                 } catch (e) {
                                   if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Row(
-                                          children: [
-                                            const Icon(Icons.error_outline, color: Colors.white),
-                                            const SizedBox(width: 12),
-                                            Expanded(child: Text('Error: $e')),
-                                          ],
-                                        ),
-                                        backgroundColor: Colors.red,
-                                        behavior: SnackBarBehavior.floating,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
-                                    );
+                                    _showErrorMessage(context, 'Error updating service: $e');
                                   }
                                 }
                               }
@@ -1230,22 +1215,17 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
 
                 if (context.mounted) {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Service deleted successfully'),
-                      backgroundColor: Colors.green,
-                    ),
+                  _showSuccessMessage(
+                    context,
+                    'Service Deleted',
+                    'Your service has been removed',
+                    Colors.red,
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Error: $e'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
+                  _showErrorMessage(context, 'Error deleting service: $e');
                 }
               }
             },
@@ -1259,6 +1239,204 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
             child: const Text('Delete'),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showSuccessMessage(BuildContext context, String title, String message, Color color) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color,
+                color.withOpacity(0.8),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.4),
+                blurRadius: 20,
+                spreadRadius: 2,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 48,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withOpacity(0.9),
+                  letterSpacing: 0.3,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Got it',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showErrorMessage(BuildContext context, String message) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFff6b6b).withOpacity(0.95),
+                Color(0xFFee5a52).withOpacity(0.95),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xFFff6b6b).withOpacity(0.4),
+                blurRadius: 20,
+                spreadRadius: 2,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(
+                  Icons.error_rounded,
+                  color: Colors.white,
+                  size: 48,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Error',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withOpacity(0.9),
+                  letterSpacing: 0.3,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Dismiss',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
