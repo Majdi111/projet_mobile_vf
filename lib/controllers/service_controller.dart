@@ -4,7 +4,6 @@ import '../models/service_model.dart';
 class ServiceController {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // Add a new service
   Future<Map<String, dynamic>> addService({
     required String providerId,
     required String providerName,

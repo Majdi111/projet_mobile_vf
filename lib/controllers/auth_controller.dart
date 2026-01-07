@@ -16,7 +16,7 @@ class AuthController {
     required String phoneNumber,
     required String gender,
     required DateTime dateOfBirth,
-    required String userType, // ⭐ "client" or "provider"
+    required String userType, // "client" or "provider"
     GeoPoint? location,
     int? startingHour,
     int? closingHour,
@@ -59,7 +59,7 @@ class AuthController {
         if (closingHour != null) userData['closing_hour'] = closingHour;
       }
 
-      // ⭐ Step 4: Save to the CORRECT collection based on userType
+      // Step 4: Save to the CORRECT collection based on userType
       String collection = userType == 'client' ? 'clients' : 'providers';
       debugPrint('Saving user data to collection: $collection');
       await _db.collection(collection).doc(uid).set(userData);
@@ -93,15 +93,15 @@ class AuthController {
     }
   }
   // ============================================
-  // SIGN IN - Fetch from correct collection ⭐
+  // SIGN IN - Fetch from correct collection 
   // ============================================
   Future<Map<String, dynamic>> signIn({
     required String email,
     required String password,
-    required String userType, // ⭐ "client" or "provider"
+    required String userType, //  "client" or "provider"
   }) async {
     try {
-      debugPrint('🔐 Firebase Auth: Signing in with $email');
+      debugPrint(' Firebase Auth: Signing in with $email');
       
       // Step 1: Sign in with Firebase Auth
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
@@ -110,18 +110,18 @@ class AuthController {
       );
 
       String uid = userCredential.user!.uid;
-      debugPrint('✅ Firebase Auth successful. UID: $uid');
+      debugPrint(' Firebase Auth successful. UID: $uid');
 
-      // ⭐ Step 2: Fetch from the CORRECT collection based on userType
+      //  Step 2: Fetch from the CORRECT collection based on userType
       String collection = userType == 'client' ? 'clients' : 'providers';
-      debugPrint('📂 Fetching user data from collection: $collection');
+      debugPrint(' Fetching user data from collection: $collection');
       
       DocumentSnapshot userDoc =
           await _db.collection(collection).doc(uid).get();
 
       // Step 3: Check if user exists in the selected collection
       if (!userDoc.exists) {
-        debugPrint('❌ User not found in $collection collection');
+        debugPrint(' User not found in $collection collection');
         // User signed in but doesn't exist in this collection
         await _auth.signOut(); // Sign them out
         return {
@@ -131,7 +131,7 @@ class AuthController {
         };
       }
 
-      debugPrint('✅ User data found in $collection collection');
+      debugPrint(' User data found in $collection collection');
       Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
 
       return {
@@ -141,7 +141,7 @@ class AuthController {
         'uid': uid,
       };
     } on FirebaseAuthException catch (e) {
-      debugPrint('❌ Firebase Auth Error: ${e.code} - ${e.message}');
+      debugPrint('Firebase Auth Error: ${e.code} - ${e.message}');
       String errorMessage;
       switch (e.code) {
         case 'user-not-found':
@@ -168,7 +168,7 @@ class AuthController {
       }
       return {'success': false, 'error': errorMessage};
     } on FirebaseException catch (e) {
-      debugPrint('❌ Firebase Error: ${e.code} - ${e.message}');
+      debugPrint('Firebase Error: ${e.code} - ${e.message}');
       return {'success': false, 'error': 'Firebase error: ${e.message}'};
     } catch (e) {
       debugPrint('⚠️ Unexpected error during sign in: $e');
